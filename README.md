@@ -2,23 +2,34 @@
 
 `blind-fate-compat` 帮助把已有的纯 Python 状态逻辑接入 Blind Fate SDK v2。`Reducer` 把只返回新状态的二元函数接入 `Ruleset`；`Adapter` 把 `decode`、`initial`、`advance` 组装成共用 `schema`、`revision` 和 `records` 的 `Decoder` 与 `Ruleset`。
 
-本包只依赖 `blind-fate-sdk>=2,<3`，支持 Python 3.12 和 3.13。发现、持久化和副作用仍由宿主负责。它是 Blind Fate 生态里的独立适配插件，按 SDK 的公开契约与[主项目](https://github.com/Evilpeach1/Blind-Fate)关联。
+本包只依赖 `blind-fate-sdk>=2.0.0,<=2.0.1`，支持 Python 3.12 和 3.13。发现、持久化和副作用仍由宿主负责。它是 Blind Fate 生态里的独立适配插件，按 SDK 的公开契约与[主项目](https://github.com/Evilpeach1/Blind-Fate)关联。
 
 **许可证：**[MIT](LICENSE) · [Blind Fate 生态全景](https://github.com/Evilpeach1/Blind-Fate/blob/main/docs/ecosystem.md)
 
+## 版本说明
+
+**对外版本为 `blind-fate-compat 0.1.1 · P1`**
+
+`0.1.1` 是本适配器的安装版本。`V2` 是 Blind Fate 的模块接口代际，对应 `blind_fate_sdk.v2`。适配器把应用的计算函数接到这套接口上。模块接口保持 V2 时，SDK 可以独立发布修复版本，本页记录实际验证过的 SDK 版本。
+
+对外名称里的 `P1` 表示插件发布面向 Blind Fate 的 P1 接口代际。适配器实际使用的是 V2 模块接口，安装时只要求 SDK。用于演示装配的示例可以由宿主另外安装 hooks 和 Bridge，这两项不会成为适配器发行包的依赖。
+
 ## 安装
 
-主项目可以从 GitHub 安装本包，无需等待 PyPI 发布：
+独立仓库的 0.1.0 固定在 SDK 2.0.0。0.1.1 支持 Windows CPython 3.12 和 3.13，已分别验证上游 `v0.4.3` 中的 SDK 2.0.0 和 `v0.4.4` 中的 SDK 2.0.1。两种安装都只需要 SDK，内核、hooks 和 Bridge 由需要它们的宿主另行安装。
+
+在本仓库根目录的干净虚拟环境里安装当前源码。以下命令从上游 Git 标签取得依赖，使用旧组合时将 `v0.4.4` 换成 `v0.4.3`。离线安装时可用相应的本地 wheel 路径替换引号内的 Git 依赖。
 
 ```powershell
-py -m pip install "blind-fate-compat @ git+https://github.com/Evilpeach1/blind-fate-compat.git@v0.1.0"
+python -m pip install . "blind-fate-sdk @ git+https://github.com/Evilpeach1/Blind-Fate.git@v0.4.4#subdirectory=sdk"
+python -m pip check
 ```
 
 装配时，`Reducer` 和 `Adapter` 通过签名绑定检查位置参数，不会执行回调。使用 `functools.wraps` 时，公布的签名和最外层包装器的签名都必须能接收约定的位置参数。检查不能保证包装器内部正确转发参数或返回符合约定的结果。
 
 ## 从未发布的草稿迁移
 
-首发前版本保持 `0.1.0`。新增的 `Reducer` 与 `Adapter` 并列，保留现有 `Adapter` 的关键字签名。删除旧的五个回调参数，没有别名或自动转换。旧版生成的局部解码函数无法通过 bridge 的顶层身份检查，手工调用通过也不能证明可以启动 Windows 子进程。
+首发版 `0.1.0` 新增的 `Reducer` 与 `Adapter` 并列，保留现有 `Adapter` 的关键字签名。删除旧的五个回调参数，没有别名或自动转换。旧版生成的局部解码函数无法通过 bridge 的顶层身份检查，手工调用通过也不能证明可以启动 Windows 子进程。
 
 | 草稿参数 | 现在怎样接入 |
 | --- | --- |
@@ -124,12 +135,7 @@ def get_contract(schema: str) -> Contract:
 
 ## 安装并验证重启
 
-从本仓库根目录安装适配器及其 SDK 依赖。组合提供者还需由宿主安装 hooks、内核、bridge，以及应用自己的解码器和规则提供者。
-
-```powershell
-python -B -m pip install .
-python -B -m pip check
-```
+按上面的安装步骤准备适配器和 SDK。运行下例还需安装应用自己的解码器和规则提供者。旧宿主组合使用内核 0.4.3、SDK 2.0.0、hooks 1.1.0 和 Bridge 2.1.0，新组合使用内核 0.4.4、SDK 2.0.1、hooks 1.1.1 和 Bridge 2.1.1。
 
 下面的宿主代码展示如何查询应用提供的入口并启动运行时。示例中的 `counter` 名称和业务模块由应用提供。保存为独立的 `run_counter.py` 后执行 `python -B run_counter.py`。Windows 的 `spawn` 需要主入口保护。预期输出为 `7 (Added(amount=4, total=7),) 2`，表示累计值、第二条事件和重放条数。
 
@@ -162,7 +168,7 @@ if __name__ == "__main__":
 
 ```powershell
 py -3.12 -m venv .venv
-& .\.venv\Scripts\python.exe -m pip install -e . pytest ruff mypy
+& .\.venv\Scripts\python.exe -m pip install -e . -r requirements-dev.txt "blind-fate-sdk @ git+https://github.com/Evilpeach1/Blind-Fate.git@v0.4.4#subdirectory=sdk"
 & .\.venv\Scripts\python.exe -m pytest -q tests
 & .\.venv\Scripts\python.exe -m ruff check blind_fate_compat tests
 & .\.venv\Scripts\python.exe -m ruff format --check blind_fate_compat tests

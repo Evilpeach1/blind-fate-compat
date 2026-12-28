@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "blind-fate-compat"
-version = "0.1.0"
+version = "0.1.1"
 description = "Explicit adapters for migrating pure state machines to Blind Fate SDK v2"
 requires-python = ">=3.12,<3.14"
 dependencies = [
-    "blind-fate-sdk @ git+https://github.com/Evilpeach1/Blind-Fate.git@6a6ea6cd3167ad8192f0e4292ac0dbaaabf60199#subdirectory=sdk",
+    "blind-fate-sdk>=2.0.0,<=2.0.1",
 ]
 readme = "README.md"
 license = "MIT"
