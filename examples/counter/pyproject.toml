@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blind-fate-counter"
+version = "0.1.0"
+description = "Installable counter example for blind-fate-compat and SDK v2"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "blind-fate-compat>=0.1,<0.2",
+    "blind-fate-sdk>=2,<3",
+    "blind-fate-hooks>=1.1,<2",
+]
+
+[project.entry-points."blind_fate.decoder.v2"]
+counter = "blind_fate_counter.provider:decoder"
+
+[project.entry-points."blind_fate.rules.v2"]
+counter = "blind_fate_counter.provider:ruleset"
+"counter.plain" = "blind_fate_counter.provider:plain_ruleset"
+
+[project.entry-points."blind_fate.contract.v1"]
+"counter.v1" = "blind_fate_counter.provider"
+
+[tool.setuptools]
+packages = ["blind_fate_counter"]
+
+[tool.setuptools.package-data]
+blind_fate_counter = ["py.typed"]
